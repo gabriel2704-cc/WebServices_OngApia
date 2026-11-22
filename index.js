@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { rotasAnimais } from './routes/rotasAnimais.js';
 import { rotasEventos } from './routes/rotasEventos.js';
+import { rotasCardsAjuda } from './routes/rotasCardsAjuda.js';
 import { rotasAuth } from './routes/rotasAuth.js';
 import { rotasApi } from './routes/index.js';
 import { inicializarBanco } from './database/seed.js';
@@ -45,6 +46,8 @@ app.use('/animais', rotasAnimais);
 app.use('/animals', rotasAnimais);
 app.use('/eventos', rotasEventos);
 app.use('/events', rotasEventos);
+app.use('/help-cards', rotasCardsAjuda);
+app.use('/cards-ajuda', rotasCardsAjuda);
 app.use('/auth', rotasAuth);
 
 // Rotas também sob o prefixo /api para integração com o front-end
@@ -61,7 +64,7 @@ const PORT = process.env.PORT || 3001;
 if (process.env.NODE_ENV !== 'test') {
   inicializarBanco()
     .then(() => {
-      console.log('Banco de dados verificado (tabelas users, animals e events prontas).');
+      console.log('Banco de dados verificado (tabelas users, animals, events, help_cards e help_card_images prontas).');
       app.listen(PORT, () => console.log(`API rodando na porta ${PORT}`));
     })
     .catch(async (erro) => {

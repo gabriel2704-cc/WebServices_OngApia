@@ -36,7 +36,32 @@ CREATE TABLE IF NOT EXISTS events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Tabela de Cards da página "Como Ajudar" (help_cards)
+CREATE TABLE IF NOT EXISTS help_cards (
+    id SERIAL NOT NULL PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    icon VARCHAR(30) NOT NULL DEFAULT 'Heart',
+    link_label VARCHAR(80),
+    link_url TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    is_visible BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Imagens do passo a passo de cada card (help_card_images)
+CREATE TABLE IF NOT EXISTS help_card_images (
+    id SERIAL NOT NULL PRIMARY KEY,
+    card_id INTEGER NOT NULL REFERENCES help_cards(id) ON DELETE CASCADE,
+    image_url TEXT NOT NULL,
+    caption VARCHAR(200),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Verificando tabelas
 SELECT * FROM users;
 SELECT * FROM animals;
 SELECT * FROM events;
+SELECT * FROM help_cards;
+SELECT * FROM help_card_images;

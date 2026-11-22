@@ -1,8 +1,12 @@
 import bcrypt from 'bcryptjs';
 import { db, pool } from '../db.js';
-import { users } from '../schema.js';
+import { users, cardsAjuda } from '../schema.js';
+import { CARDS_AJUDA_INICIAIS } from './cardsAjudaIniciais.js';
 
 export async function inicializarBanco() {
+  const existiaTabelaCards =
+    (await pool.query("SELECT to_regclass('public.help_cards') AS tabela")).rows[0].tabela !== null;
+
   // 1. Garante que as tabelas existam no PostgreSQL
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -39,7 +43,32 @@ export async function inicializarBanco() {
       is_visible BOOLEAN NOT NULL DEFAULT TRUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS help_cards (
+      id SERIAL NOT NULL PRIMARY KEY,
+      title VARCHAR(100) NOT NULL,
+      description TEXT NOT NULL,
+      icon VARCHAR(30) NOT NULL DEFAULT 'Heart',
+      link_label VARCHAR(80),
+      link_url TEXT,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      is_visible BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS help_card_images (
+      id SERIAL NOT NULL PRIMARY KEY,
+      card_id INTEGER NOT NULL REFERENCES help_cards(id) ON DELETE CASCADE,
+      image_url TEXT NOT NULL,
+      caption VARCHAR(200),
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
+
+  if (!existiaTabelaCards) {
+    await db.insert(cardsAjuda).values(CARDS_AJUDA_INICIAIS);
+  }
 
   // 2. Cria o usuário administrativo inicial se não existir
   const emProducao = process.env.NODE_ENV === 'production';
